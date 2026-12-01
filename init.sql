@@ -1,0 +1,11 @@
+CREATE SCHEMA IF NOT EXISTS etl;
+
+CREATE TABLE IF NOT EXISTS etl.earthquakes (
+    event_id TEXT PRIMARY KEY,
+    happened_at TIMESTAMPTZ NOT NULL,
+    magnitude DOUBLE PRECISION NOT NULL,
+    place TEXT NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL,
+    latitude DOUBLE PRECISION NOT NULL,
+    depth_km DOUBLE PRECISION NOT NULL
+);
