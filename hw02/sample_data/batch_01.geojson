@@ -1,0 +1,41 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "us6000m0xl",
+      "properties": {
+        "time": 1704093009476,
+        "updated": 1794935765547,
+        "mag": 7.5,
+        "place": "2024 Noto Peninsula, Japan Earthquake"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          137.271,
+          37.4874,
+          10
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "us6000m0xm",
+      "properties": {
+        "time": 1704093521584,
+        "updated": 1736031181431,
+        "mag": 6.2,
+        "place": "8 km SW of Anamizu, Japan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          136.8272,
+          37.1895,
+          10
+        ]
+      }
+    }
+  ]
+}

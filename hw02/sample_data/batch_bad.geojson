@@ -1,0 +1,41 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "us6000m0xn",
+      "properties": {
+        "time": 1704094789268,
+        "updated": 1710020297040,
+        "mag": 5.2,
+        "place": "56 km ENE of Anamizu, Japan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          137.4519,
+          37.4861,
+          10
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "us6000m0xn",
+      "properties": {
+        "time": 1704094789268,
+        "updated": 1710020297040,
+        "mag": 15,
+        "place": "56 km ENE of Anamizu, Japan"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          137.4519,
+          37.4861,
+          10
+        ]
+      }
+    }
+  ]
+}

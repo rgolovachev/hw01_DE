@@ -1,0 +1,10 @@
+name: earthquakes
+version: '1.0.0'
+config-version: 2
+profile: earthquakes
+model-paths: [models]
+flags:
+  send_anonymous_usage_stats: false
+models:
+  earthquakes:
+    +materialized: view

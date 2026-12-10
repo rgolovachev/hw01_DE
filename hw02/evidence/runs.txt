@@ -1,0 +1,202 @@
+➜  ~ docker compose exec -T airflow airflow dags test -c '{"batch_id":"batch_01"}' earthquake_batches 2024-02-01
+batch_01: saved 2 raw rows
+[2026-12-10T13:26:12.876+0000] {subprocess.py:106} INFO - 13:26:12  1 of 2 OK created sql view model stg.parsed_earthquakes ........................ [CREATE VIEW in 0.05s]
+[2026-12-10T13:26:12.893+0000] {subprocess.py:106} INFO - 13:26:12  2 of 2 OK created sql view model stg.earthquake_observations ................... [CREATE VIEW in 0.02s]
+Data quality check passed: batch_01: rows=2, duplicates=0, invalid=0
+batch_01: applied 2 changes, added 2 history versions
+[2026-12-10T13:26:13.094+0000] {dagrun.py:854} INFO - Marking run <DagRun earthquake_batches @ 2024-02-01 00:00:00+00:00: manual__2024-02-01T00:00:00+00:00, state:running, queued_at: None. externally triggered: False> successful
+
+
+
+➜  ~ docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < sql/check_result.sql
+ batch_id | raw_rows
+----------+----------
+ batch_01 |        2
+(1 row)
+
+ batch_id
+----------
+ batch_01
+(1 row)
+
+ ods_rows | unique_events
+----------+---------------
+        2 |             2
+(1 row)
+
+ history_rows | current_versions
+--------------+------------------
+            2 |                2
+(1 row)
+
+  event_id  |        happened_at         | magnitude
+------------+----------------------------+-----------
+ us6000m0xl | 2024-01-01 07:10:09.476+00 |       7.5
+ us6000m0xm | 2024-01-01 07:18:41.584+00 |       6.2
+(2 rows)
+
+  event_id  | magnitude |         valid_from         | valid_to | is_current
+------------+-----------+----------------------------+----------+------------
+ us6000m0xm |       6.2 | 2025-01-04 22:53:01.431+00 |          | t
+(1 row)
+
+ overlapping_intervals
+-----------------------
+                     0
+(1 row)
+
+
+
+➜  ~ docker compose exec -T airflow airflow dags test -c '{"batch_id":"batch_02"}' earthquake_batches 2024-02-02
+batch_02: saved 4 raw rows
+[2026-12-10T13:26:16.849+0000] {subprocess.py:106} INFO - 13:26:16  1 of 2 OK created sql view model stg.parsed_earthquakes ........................ [CREATE VIEW in 0.05s]
+[2026-12-10T13:26:16.871+0000] {subprocess.py:106} INFO - 13:26:16  2 of 2 OK created sql view model stg.earthquake_observations ................... [CREATE VIEW in 0.02s]
+Data quality check passed: batch_02: rows=4, duplicates=0, invalid=0
+batch_02: applied 3 changes, added 3 history versions
+[2026-12-10T13:26:17.143+0000] {dagrun.py:854} INFO - Marking run <DagRun earthquake_batches @ 2024-02-02 00:00:00+00:00: manual__2024-02-02T00:00:00+00:00, state:running, queued_at: None. externally triggered: False> successful
+
+
+➜  ~ docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < sql/check_result.sql
+ batch_id | raw_rows
+----------+----------
+ batch_01 |        2
+ batch_02 |        4
+(2 rows)
+
+ batch_id
+----------
+ batch_01
+ batch_02
+(2 rows)
+
+ ods_rows | unique_events
+----------+---------------
+        4 |             4
+(1 row)
+
+ history_rows | current_versions
+--------------+------------------
+            5 |                4
+(1 row)
+
+  event_id  |        happened_at         | magnitude
+------------+----------------------------+-----------
+ us6000m0xj | 2024-01-01 07:06:05.477+00 |       5.8
+ us6000m0xl | 2024-01-01 07:10:09.476+00 |       7.5
+ us6000m0xm | 2024-01-01 07:18:41.584+00 |       6.3
+ us6000m0xn | 2024-01-01 07:39:49.268+00 |       5.2
+(4 rows)
+
+  event_id  | magnitude |         valid_from         |          valid_to          | is_current
+------------+-----------+----------------------------+----------------------------+------------
+ us6000m0xm |       6.2 | 2025-01-04 22:53:01.431+00 | 2025-01-05 22:53:01.431+00 | f
+ us6000m0xm |       6.3 | 2025-01-05 22:53:01.431+00 |                            | t
+(2 rows)
+
+ overlapping_intervals
+-----------------------
+                     0
+(1 row)
+
+
+➜  ~ docker compose exec -T airflow airflow dags test -c '{"batch_id":"batch_02"}' earthquake_batches 2024-02-03
+batch_02: raw already loaded, 4 rows in file
+[2026-12-10T13:26:20.777+0000] {subprocess.py:106} INFO - 13:26:20  1 of 2 OK created sql view model stg.parsed_earthquakes ........................ [CREATE VIEW in 0.04s]
+[2026-12-10T13:26:20.792+0000] {subprocess.py:106} INFO - 13:26:20  2 of 2 OK created sql view model stg.earthquake_observations ................... [CREATE VIEW in 0.01s]
+Data quality check passed: batch_02: rows=4, duplicates=0, invalid=0
+batch_02: already applied, skipped
+[2026-12-10T13:26:20.969+0000] {dagrun.py:854} INFO - Marking run <DagRun earthquake_batches @ 2024-02-03 00:00:00+00:00: manual__2024-02-03T00:00:00+00:00, state:running, queued_at: None. externally triggered: False> successful
+
+➜  ~ docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < sql/check_result.sql
+ batch_id | raw_rows
+----------+----------
+ batch_01 |        2
+ batch_02 |        4
+(2 rows)
+
+ batch_id
+----------
+ batch_01
+ batch_02
+(2 rows)
+
+ ods_rows | unique_events
+----------+---------------
+        4 |             4
+(1 row)
+
+ history_rows | current_versions
+--------------+------------------
+            5 |                4
+(1 row)
+
+  event_id  |        happened_at         | magnitude
+------------+----------------------------+-----------
+ us6000m0xj | 2024-01-01 07:06:05.477+00 |       5.8
+ us6000m0xl | 2024-01-01 07:10:09.476+00 |       7.5
+ us6000m0xm | 2024-01-01 07:18:41.584+00 |       6.3
+ us6000m0xn | 2024-01-01 07:39:49.268+00 |       5.2
+(4 rows)
+
+  event_id  | magnitude |         valid_from         |          valid_to          | is_current
+------------+-----------+----------------------------+----------------------------+------------
+ us6000m0xm |       6.2 | 2025-01-04 22:53:01.431+00 | 2025-01-05 22:53:01.431+00 | f
+ us6000m0xm |       6.3 | 2025-01-05 22:53:01.431+00 |                            | t
+(2 rows)
+
+ overlapping_intervals
+-----------------------
+                     0
+(1 row)
+
+➜  ~ docker compose exec -T airflow airflow dags test -c '{"batch_id":"batch_bad"}' earthquake_batches 2024-02-04
+batch_bad: saved 2 raw rows
+[2026-12-10T13:26:24.548+0000] {subprocess.py:106} INFO - 13:26:24  1 of 2 OK created sql view model stg.parsed_earthquakes ........................ [CREATE VIEW in 0.04s]
+[2026-12-10T13:26:24.563+0000] {subprocess.py:106} INFO - 13:26:24  2 of 2 OK created sql view model stg.earthquake_observations ................... [CREATE VIEW in 0.01s]
+airflow.exceptions.AirflowFailException: Data quality check failed: batch_bad: rows=2, duplicates=1, invalid=1
+[2026-12-10T13:26:24.719+0000] {taskinstance.py:1242} INFO - Immediate failure requested. Marking task as FAILED. dag_id=earthquake_batches, task_id=validate_batch, run_id=manual__2024-02-04T00:00:00+00:00, execution_date=20240204T000000, start_date=, end_date=20261210T132624
+[2026-12-10T13:26:24.728+0000] {dagrun.py:823} ERROR - Marking run <DagRun earthquake_batches @ 2024-02-04 00:00:00+00:00: manual__2024-02-04T00:00:00+00:00, state:running, queued_at: None. externally triggered: False> failed
+
+
+➜  ~ docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < sql/check_result.sql
+ batch_id  | raw_rows
+-----------+----------
+ batch_01  |        2
+ batch_02  |        4
+ batch_bad |        2
+(3 rows)
+
+ batch_id
+----------
+ batch_01
+ batch_02
+(2 rows)
+
+ ods_rows | unique_events
+----------+---------------
+        4 |             4
+(1 row)
+
+ history_rows | current_versions
+--------------+------------------
+            5 |                4
+(1 row)
+
+  event_id  |        happened_at         | magnitude
+------------+----------------------------+-----------
+ us6000m0xj | 2024-01-01 07:06:05.477+00 |       5.8
+ us6000m0xl | 2024-01-01 07:10:09.476+00 |       7.5
+ us6000m0xm | 2024-01-01 07:18:41.584+00 |       6.3
+ us6000m0xn | 2024-01-01 07:39:49.268+00 |       5.2
+(4 rows)
+
+  event_id  | magnitude |         valid_from         |          valid_to          | is_current
+------------+-----------+----------------------------+----------------------------+------------
+ us6000m0xm |       6.2 | 2025-01-04 22:53:01.431+00 | 2025-01-05 22:53:01.431+00 | f
+ us6000m0xm |       6.3 | 2025-01-05 22:53:01.431+00 |                            | t
+(2 rows)
+
+ overlapping_intervals
+-----------------------
+                     0
+(1 row)
